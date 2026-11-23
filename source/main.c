@@ -77,9 +77,9 @@ int main(void) {
 
 	/* inicializacja i polaczenie z brokerem */
 	mqtt_client_init(&g_mqtt_client, MQTT_BROKER_HOST, MQTT_BROKER_PORT, MQTT_CLIENT_ID);
-	mqtt_client_subscribe(&g_mqtt_client, MQTT_TOPIC_LIGHTS_SET, lights_mqtt_handler);
 
 	if (mqtt_client_connect(&g_mqtt_client) == 0) {
+		mqtt_client_subscribe(&g_mqtt_client, MQTT_TOPIC_LIGHTS_SET, lights_mqtt_handler);
 		mqtt_client_publish(&g_mqtt_client, MQTT_TOPIC_HEARTBEAT, "{\"status\":\"online\"}");
 		s_last_heartbeat_ms = g_systick_ms;
 	}
@@ -94,9 +94,22 @@ int main(void) {
 		 if (now - s_last_air_read_ms >= AIR_READ_INTERVAL_MS) {
 			 if (air_read() && g_mqtt_client.connected) {
 				 char air_payload[128];
+
+				 int t_i = (int)airData.temperature;
+				 int t_f = (int)((airData.temperature - (float)t_i) * 100.0f);
+				 if (t_f < 0) t_f = -t_f;
+
+				 int p_i = (int)airData.pressure;
+				 int p_f = (int)((airData.pressure - (float)p_i) * 100.0f);
+				 if (p_f < 0) p_f = -p_f;
+
+				 int h_i = (int)airData.humidity;
+				 int h_f = (int)((airData.humidity - (float)h_i) * 100.0f);
+				 if (h_f < 0) h_f = -h_f;
+
 				 snprintf(air_payload, sizeof(air_payload),
-					"{\"temperature\":%.2f,\"pressure\":%.2f,\"humidity\":%.2f}",
-					airData.temperature, airData.pressure, airData.humidity);
+					"{\"temperature\":%d.%02d,\"pressure\":%d.%02d,\"humidity\":%d.%02d}",
+					t_i, t_f, p_i, p_f, h_i, h_f);
 				 mqtt_client_publish(&g_mqtt_client, MQTT_TOPIC_AIR, air_payload);
 			 }
 			 s_last_air_read_ms = now;
