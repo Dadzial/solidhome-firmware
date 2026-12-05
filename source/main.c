@@ -37,15 +37,15 @@
 #define AP_PASSPHRASE    ""
 #define AP_SECURITY_MODE "4"
 
-#define MQTT_BROKER_HOST       "broker.emqx.io"
-#define MQTT_BROKER_PORT       1883
+#define MQTT_BROKER_HOST         "broker.emqx.io"
+#define MQTT_BROKER_PORT       	 1883
 #define MQTT_CLIENT_ID           "solidhome_nxp_board"
 #define MQTT_TOPIC_LIGHTS_SET    "solidhome/api/lights/set"
 #define MQTT_TOPIC_ENTRANCES_SET "solidhome/api/entrances/set"
 #define MQTT_TOPIC_AIR 		     "solidhome/api/air"
 #define MQTT_TOPIC_HEARTBEAT     "solidhome/api/board/heartbeat"
-#define HEARTBEAT_INTERVAL_MS  5000U
-#define AIR_READ_INTERVAL_MS   3000U
+#define HEARTBEAT_INTERVAL_MS    5000U
+#define AIR_READ_INTERVAL_MS     3000U
 
 static mqtt_client_t g_mqtt_client;
 static uint32_t s_last_heartbeat_ms = 0;
