@@ -17,6 +17,7 @@
 #include "fsl_debug_console.h"
 #include "wlan_mwm.h"
 #include "lights.h"
+#include "entrances.h"
 #include "air.h"
 #include "mqtt_client.h"
 
@@ -38,10 +39,11 @@
 
 #define MQTT_BROKER_HOST       "broker.emqx.io"
 #define MQTT_BROKER_PORT       1883
-#define MQTT_CLIENT_ID         "solidhome_nxp_board"
-#define MQTT_TOPIC_LIGHTS_SET  "solidhome/api/lights/set"
-#define MQTT_TOPIC_AIR 		   "solidhome/api/air"
-#define MQTT_TOPIC_HEARTBEAT   "solidhome/api/board/heartbeat"
+#define MQTT_CLIENT_ID           "solidhome_nxp_board"
+#define MQTT_TOPIC_LIGHTS_SET    "solidhome/api/lights/set"
+#define MQTT_TOPIC_ENTRANCES_SET "solidhome/api/entrances/set"
+#define MQTT_TOPIC_AIR 		     "solidhome/api/air"
+#define MQTT_TOPIC_HEARTBEAT     "solidhome/api/board/heartbeat"
 #define HEARTBEAT_INTERVAL_MS  5000U
 #define AIR_READ_INTERVAL_MS   3000U
 
@@ -73,6 +75,7 @@ int main(void) {
 	wlan_state();
 
 	lights_init();
+	entrances_init();
 	air_init();
 
 	/* inicializacja i polaczenie z brokerem */
@@ -80,6 +83,7 @@ int main(void) {
 
 	if (mqtt_client_connect(&g_mqtt_client) == 0) {
 		mqtt_client_subscribe(&g_mqtt_client, MQTT_TOPIC_LIGHTS_SET, lights_mqtt_handler);
+		mqtt_client_subscribe(&g_mqtt_client, MQTT_TOPIC_ENTRANCES_SET, entrances_mqtt_handler);
 		mqtt_client_publish(&g_mqtt_client, MQTT_TOPIC_HEARTBEAT, "{\"status\":\"online\"}");
 		s_last_heartbeat_ms = g_systick_ms;
 	}

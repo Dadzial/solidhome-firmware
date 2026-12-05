@@ -13,6 +13,7 @@
 #include "fsl_lpuart.h"
 #include "fsl_clock.h"
 #include "fsl_lpi2c.h"
+#include "fsl_ctimer.h"
 
 #if defined(__cplusplus)
 extern "C" {
@@ -33,12 +34,23 @@ extern "C" {
 #define LP_FLEXCOMM2_PERIPHERAL_BASE LPI2C2_BASE
 /* Definition of the clock source frequency */
 #define LP_FLEXCOMM2_CLOCK_SOURCE 12000000UL
+/* Definition of peripheral ID */
+#define CTIMER0_PERIPHERAL CTIMER0
+/* Timer tick frequency in Hz (input frequency of the timer) */
+#define CTIMER0_TICK_FREQ 1000000UL
+/* Timer tick period in ns (input period of the timer) */
+#define CTIMER0_TICK_PERIOD 1000UL
+/* Definition of PWM period channel. */
+#define CTIMER0_PWM_PERIOD_CH kCTIMER_Match_0
+/* Definition of PWM period */
+#define CTIMER0_PWM_PERIOD 19999
 
 /***********************************************************************************************************************
  * Global variables
  **********************************************************************************************************************/
 extern const lpuart_config_t LP_FLEXCOMM5_config;
 extern const lpi2c_master_config_t LP_FLEXCOMM2_masterConfig;
+extern const ctimer_config_t CTIMER0_config;
 
 /***********************************************************************************************************************
  * Initialization functions
