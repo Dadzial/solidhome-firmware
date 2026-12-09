@@ -19,6 +19,7 @@
 #include "lights.h"
 #include "entrances.h"
 #include "air.h"
+#include "security.h"
 #include "mqtt_client.h"
 
 /*******************************************************************************
