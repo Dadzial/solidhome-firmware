@@ -324,6 +324,29 @@ void BOARD_InitAIRPins(void);
  */
 void BOARD_InitPWMsPins(void);
 
+#define PCR_IBE_ibe1 0x01u /*!<@brief Input Buffer Enable: Enables */
+#define PCR_PE_pe1 0x01u   /*!<@brief Pull Enable: Enables */
+
+/*! @name PORT0_26 (coord F10), P0_26/J2[10]
+  @{ */
+
+/* Symbols to be used with GPIO driver */
+#define BOARD_INITSECURITYSPINS_MOTION_SENSOR_GPIO GPIO0                /*!<@brief GPIO peripheral base pointer */
+#define BOARD_INITSECURITYSPINS_MOTION_SENSOR_GPIO_PIN 26U              /*!<@brief GPIO pin number */
+#define BOARD_INITSECURITYSPINS_MOTION_SENSOR_GPIO_PIN_MASK (1U << 26U) /*!<@brief GPIO pin mask */
+
+/* Symbols to be used with PORT driver */
+#define BOARD_INITSECURITYSPINS_MOTION_SENSOR_PORT PORT0                /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITSECURITYSPINS_MOTION_SENSOR_PIN 26U                   /*!<@brief PORT pin number */
+#define BOARD_INITSECURITYSPINS_MOTION_SENSOR_PIN_MASK (1U << 26U)      /*!<@brief PORT pin mask */
+                                                                        /* @} */
+
+/*!
+ * @brief Configures pin routing and optionally pin electrical features.
+ *
+ */
+void BOARD_InitSECURITYsPins(void);
+
 #if defined(__cplusplus)
 }
 #endif

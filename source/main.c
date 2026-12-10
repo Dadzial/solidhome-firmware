@@ -43,14 +43,18 @@
 #define MQTT_CLIENT_ID           "solidhome_nxp_board"
 #define MQTT_TOPIC_LIGHTS_SET    "solidhome/api/lights/set"
 #define MQTT_TOPIC_ENTRANCES_SET "solidhome/api/entrances/set"
+#define MQTT_TOPIC_SECURITY_SET  "solidhome/api/security/set"
+#define MQTT_TOPIC_SECURITY      "solidhome/api/security"
 #define MQTT_TOPIC_AIR 		     "solidhome/api/air"
 #define MQTT_TOPIC_HEARTBEAT     "solidhome/api/board/heartbeat"
 #define HEARTBEAT_INTERVAL_MS    5000U
 #define AIR_READ_INTERVAL_MS     3000U
+#define SECURITY_POLL_INTERVAL_MS 100U
 
 static mqtt_client_t g_mqtt_client;
 static uint32_t s_last_heartbeat_ms = 0;
 static uint32_t s_last_air_read_ms = 0;
+static uint32_t s_last_security_poll_ms = 0;
 
 /** Sprzętowy licznik milisekund SysTick */
 static volatile uint32_t g_systick_ms = 0;
@@ -78,6 +82,7 @@ int main(void) {
 	lights_init();
 	entrances_init();
 	air_init();
+	security_init();
 
 	/* inicializacja i polaczenie z brokerem */
 	mqtt_client_init(&g_mqtt_client, MQTT_BROKER_HOST, MQTT_BROKER_PORT, MQTT_CLIENT_ID);
@@ -85,6 +90,7 @@ int main(void) {
 	if (mqtt_client_connect(&g_mqtt_client) == 0) {
 		mqtt_client_subscribe(&g_mqtt_client, MQTT_TOPIC_LIGHTS_SET, lights_mqtt_handler);
 		mqtt_client_subscribe(&g_mqtt_client, MQTT_TOPIC_ENTRANCES_SET, entrances_mqtt_handler);
+		mqtt_client_subscribe(&g_mqtt_client, MQTT_TOPIC_SECURITY_SET, security_mqtt_handler);
 		mqtt_client_publish(&g_mqtt_client, MQTT_TOPIC_HEARTBEAT, "{\"status\":\"online\"}");
 		s_last_heartbeat_ms = g_systick_ms;
 	}
@@ -118,6 +124,16 @@ int main(void) {
 				 mqtt_client_publish(&g_mqtt_client, MQTT_TOPIC_AIR, air_payload);
 			 }
 			 s_last_air_read_ms = now;
+		 }
+
+		 if (now - s_last_security_poll_ms >= SECURITY_POLL_INTERVAL_MS) {
+			 s_last_security_poll_ms = now;
+			 if (g_mqtt_client.connected) {
+				 char security_payload[128];
+				 if (security_poll(security_payload, sizeof(security_payload))) {
+					 mqtt_client_publish(&g_mqtt_client, MQTT_TOPIC_SECURITY, security_payload);
+				 }
+			 }
 		 }
 
 		 if (g_mqtt_client.connected && (now - s_last_heartbeat_ms >= HEARTBEAT_INTERVAL_MS)) {

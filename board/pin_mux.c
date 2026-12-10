@@ -222,7 +222,7 @@ pin_labels:
 - {pin_num: B10, pin_signal: PIO0_16/WUU0_IN2/FC0_P0/CT0_MAT0/UTICK_CAP2/FLEXIO0_D0/PDM0_CLK/I3C0_SDA/TSI0_CH11/ADC0_A8, label: 'P0_16/J7[3]'}
 - {pin_num: C10, pin_signal: PIO0_18/EWM0_IN/FC0_P2/CT0_MAT2/FLEXIO0_D2/HSCMP0_OUT/PDM0_DATA1/TSI0_CH13/ADC0_A10, label: 'P0_18/SJ23[3]/J7[5]'}
 - {pin_num: E10, pin_signal: PIO0_27/FC1_P3/CT0_MAT3/ADC0_B19, label: 'P0_27/SJ6[1]', identifier: LED_GREEN}
-- {pin_num: F10, pin_signal: PIO0_26/FC1_P2/CT0_MAT2/ADC0_B18, label: 'P0_26/J2[10]'}
+- {pin_num: F10, pin_signal: PIO0_26/FC1_P2/CT0_MAT2/ADC0_B18, label: 'P0_26/J2[10]', identifier: MOTION_SENSOR}
 - {pin_num: H10, pin_signal: VDD_P31, label: VDD_P3}
 - {pin_num: J8, pin_signal: VSS11, label: GND}
 - {pin_num: K10, pin_signal: VDD_CORE/VOUT_CORE, label: 'VDD_CORE/L2[2]'}
@@ -327,6 +327,7 @@ void BOARD_InitBootPins(void)
     BOARD_InitLIGHTSPins();
     BOARD_InitAIRPins();
     BOARD_InitPWMsPins();
+    BOARD_InitSECURITYsPins();
 }
 
 /* clang-format off */
@@ -999,6 +1000,51 @@ void BOARD_InitPWMsPins(void)
     PORT0->PCR[25] = ((PORT0->PCR[25] &
                        /* Mask bits to zero which are setting */
                        (~(PORT_PCR_IBE_MASK)))
+
+                      /* Input Buffer Enable: Enables. */
+                      | PORT_PCR_IBE(PCR_IBE_ibe1));
+}
+
+/* clang-format off */
+/*
+ * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
+BOARD_InitSECURITYsPins:
+- options: {callFromInitBoot: 'true', coreID: cm33_core0, enableClock: 'true'}
+- pin_list:
+  - {pin_num: F10, peripheral: GPIO0, signal: 'GPIO, 26', pin_signal: PIO0_26/FC1_P2/CT0_MAT2/ADC0_B18, direction: INPUT, pull_enable: enable}
+ * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
+ */
+/* clang-format on */
+
+/* FUNCTION ************************************************************************************************************
+ *
+ * Function Name : BOARD_InitSECURITYsPins
+ * Description   : Configures pin routing and optionally pin electrical features.
+ *
+ * END ****************************************************************************************************************/
+void BOARD_InitSECURITYsPins(void)
+{
+    /* Enables the clock for GPIO0: Enables clock */
+    CLOCK_EnableClock(kCLOCK_Gpio0);
+    /* Enables the clock for PORT0 controller: Enables clock */
+    CLOCK_EnableClock(kCLOCK_Port0);
+
+    gpio_pin_config_t MOTION_SENSOR_config = {
+        .pinDirection = kGPIO_DigitalInput,
+        .outputLogic = 0U
+    };
+    /* Initialize GPIO functionality on pin PIO0_26 (pin F10)  */
+    GPIO_PinInit(BOARD_INITSECURITYSPINS_MOTION_SENSOR_GPIO, BOARD_INITSECURITYSPINS_MOTION_SENSOR_PIN, &MOTION_SENSOR_config);
+
+    /* PORT0_26 (pin F10) is configured as PIO0_26 */
+    PORT_SetPinMux(BOARD_INITSECURITYSPINS_MOTION_SENSOR_PORT, BOARD_INITSECURITYSPINS_MOTION_SENSOR_PIN, kPORT_MuxAlt0);
+
+    PORT0->PCR[26] = ((PORT0->PCR[26] &
+                       /* Mask bits to zero which are setting */
+                       (~(PORT_PCR_PE_MASK | PORT_PCR_IBE_MASK)))
+
+                      /* Pull Enable: Enables. */
+                      | PORT_PCR_PE(PCR_PE_pe1)
 
                       /* Input Buffer Enable: Enables. */
                       | PORT_PCR_IBE(PCR_IBE_ibe1));
